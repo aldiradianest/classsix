@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "32854202919",
+    "project_id": "classsix-1aad7",
+    "storage_bucket": "classsix-1aad7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:32854202919:android:505ad6ab5a883260914c02",
+        "android_client_info": {
+          "package_name": "com.example.classsix"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoUsft7ZVN2VeoM7InfNnnX6ZblaN10d0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
