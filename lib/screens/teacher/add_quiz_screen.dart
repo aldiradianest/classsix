@@ -27,13 +27,27 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
 
     final authService = Provider.of<AuthService>(context, listen: false);
     final firestoreService = FirestoreService();
+    final user = authService.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Error: Pengguna tidak terautentikasi. Silakan login kembali.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      setState(() => _isLoading = false);
+      return;
+    }
 
     try {
       await firestoreService.addQuiz(
         subjectId: widget.subjectId,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
-        teacherId: authService.currentUser!.id,
+        teacherId: user.id,
       );
 
       if (!mounted) return;
@@ -53,7 +67,7 @@ class _AddQuizScreenState extends State<AddQuizScreen> {
         ),
       );
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

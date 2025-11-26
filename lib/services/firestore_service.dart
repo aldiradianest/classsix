@@ -191,7 +191,6 @@ class FirestoreService {
   // ===========================================================================
   // QUESTION METHODS
   // ===========================================================================
-
   /// Menambahkan soal baru ke sebuah kuis.
   Future<void> addQuestion({
     required String subjectId,
@@ -201,33 +200,32 @@ class FirestoreService {
     required String correctAnswer,
     required String teacherId,
   }) async {
-    // Referensi ke dokumen kuis dan koleksi soal
     final quizRef = _firestore
         .collection('subjects')
         .doc(subjectId)
         .collection('quizzes')
         .doc(quizId);
+
     final questionRef = quizRef.collection('questions').doc();
 
-    // Menggunakan batch write untuk memastikan kedua operasi (tambah soal dan update count)
-    // berhasil atau gagal bersamaan.
     WriteBatch batch = _firestore.batch();
 
-    // 1. Set data untuk soal baru
+    // Tambahkan data soal
     batch.set(questionRef, {
+      'id': questionRef.id,
       'question': question,
       'options': options,
       'correctAnswer': correctAnswer,
-      'createdBy': teacherId,
+      'teacherId': teacherId,
       'createdAt': FieldValue.serverTimestamp(),
     });
 
-    // 2. Update field 'totalQuestions' di dokumen kuis
+    // Update totalQuestions +1 pada quiz
     batch.update(quizRef, {
       'totalQuestions': FieldValue.increment(1),
     });
 
-    // Jalankan batch write
+    // Commit
     await batch.commit();
   }
 

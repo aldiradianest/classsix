@@ -24,9 +24,9 @@ class _EditSubjectScreenState extends State<EditSubjectScreen> {
   Future<void> _editSubject() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
-    await FirestoreService()
-        .updateSubject(widget.subject.id, _nameController.text.trim());
-    if (mounted) Navigator.pop(context);
+    final newName = _nameController.text.trim();
+    await FirestoreService().updateSubject(widget.subject.id, newName);
+    if (mounted) Navigator.pop(context, newName);
   }
 
   @override

@@ -28,7 +28,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: const Color.fromARGB(255, 227, 228, 228),
+            // <-- removed 'const' here (AppBar bukan const di konteks ini)
+            backgroundColor: const Color(0xFF2196F3),
             elevation: 0,
             title: const Text(
               'Profil Saya',
@@ -38,6 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Color.fromARGB(255, 255, 255, 255),
               ),
             ),
+            actions: const [], // <-- make the literal const
           ),
           body: SingleChildScrollView(
               child: Column(

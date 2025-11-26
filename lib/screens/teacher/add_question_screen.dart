@@ -43,6 +43,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
           ? widget.question!.options[0]
           : '',
     );
+
     _optionBController = TextEditingController(
       text: widget.question?.options.isNotEmpty == true
           ? widget.question!.options[1]
@@ -75,6 +76,20 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
 
     final authService = Provider.of<AuthService>(context, listen: false);
     final firestoreService = FirestoreService();
+    final user = authService.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Error: Pengguna tidak terautentikasi. Silakan login kembali.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      setState(() => _isLoading = false);
+      return;
+    }
 
     try {
       List<String> options = [
@@ -94,7 +109,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
           question: _questionController.text.trim(),
           options: options,
           correctAnswer: correctAnswer,
-          teacherId: authService.currentUser!.id,
+          teacherId: user.id,
         );
         if (!mounted) return;
         Navigator.pop(context);
@@ -140,9 +155,19 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Soal')),
+      appBar: AppBar(
+        title: Text(widget.question == null ? 'Tambah Soal' : 'Edit Soal'),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _isLoading ? null : _addQuestion,
+        label: _isLoading
+            ? const CircularProgressIndicator(color: Colors.white)
+            : Text(widget.question == null ? 'Simpan Soal' : 'Update Soal'),
+        icon: const Icon(Icons.save),
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding:
+            const EdgeInsets.fromLTRB(24, 24, 24, 100), // Added bottom padding
         child: Form(
           key: _formKey,
           child: Column(
@@ -231,27 +256,6 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                       }).toList(),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Submit Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _addQuestion,
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                          'Simpan Soal',
-                          style: TextStyle(fontSize: 16),
-                        ),
                 ),
               ),
             ],
