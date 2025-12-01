@@ -1,14 +1,13 @@
 // ============================================
 // FILE: lib/screens/common/profile_screen.dart
 // ============================================
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import '../../models/result_model.dart';
-import 'package:image_picker/image_picker.dart';
 import '../auth/login_screen.dart';
+import 'package:group_radio_button/group_radio_button.dart' as custom_radio;
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -28,8 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            // <-- removed 'const' here (AppBar bukan const di konteks ini)
-            backgroundColor: const Color(0xFF2196F3),
+            backgroundColor: const Color.fromARGB(255, 233, 243, 233),
             elevation: 0,
             title: const Text(
               'Profil Saya',
@@ -39,7 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Color.fromARGB(255, 255, 255, 255),
               ),
             ),
-            actions: const [], // <-- make the literal const
+            actions: const [],
           ),
           body: SingleChildScrollView(
               child: Column(
@@ -64,29 +62,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     const SizedBox(height: 20),
                     // Avatar
-                    if (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
-                      CircleAvatar(
-                        radius: 60,
-                        backgroundColor: Colors.white,
-                        backgroundImage: NetworkImage(user.photoUrl!),
-                      )
-                    else
-                      CircleAvatar(
-                        radius: 60,
-                        backgroundColor: Colors.white,
-                        child: CircleAvatar(
-                          radius: 55,
-                          backgroundColor:
-                              isTeacher ? Colors.blue[100] : Colors.green[100],
-                          child: Icon(
-                            isTeacher ? Icons.school : Icons.person,
-                            size: 60,
-                            color: isTeacher
-                                ? Colors.blue[700]
-                                : Colors.green[700],
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundColor: Colors.white,
+                      child: CircleAvatar(
+                        radius: 55,
+                        child: ClipOval(
+                          child: Image.asset(
+                            user?.gender == 'male'
+                                ? 'assets/male_avatar.png'
+                                : 'assets/female_avatar.png',
+                            height: 110,
+                            width: 110,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
+                    ),
                     const SizedBox(height: 16),
                     // Nama
                     Text(
@@ -105,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: Colors.white.withAlpha(80),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -246,7 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withAlpha(25),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -257,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: color.withAlpha(25),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -351,8 +343,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   results.fold(0, (sum, r) => sum + r.correctAnswers);
               int totalQuestions =
                   results.fold(0, (sum, r) => sum + r.totalQuestions);
-              double avgScore =
-                  results.fold(0.0, (sum, r) => sum + r.score) / totalQuiz;
+              double avgScore = totalQuiz > 0
+                  ? results.fold(0.0, (sum, r) => sum + r.score) / totalQuiz
+                  : 0.0;
 
               return Container(
                 padding: const EdgeInsets.all(20),
@@ -365,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.green.withValues(alpha: 0.3),
+                      color: Colors.green.withAlpha(76),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -384,7 +377,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Container(
                           width: 1,
                           height: 40,
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: Colors.white.withAlpha(76),
                         ),
                         _buildStatItem(
                           icon: Icons.check_circle,
@@ -394,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    const Divider(color: Colors.white38),
+                    const Divider(color: Colors.white70),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -407,7 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Container(
                           width: 1,
                           height: 40,
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: Colors.white.withAlpha(76),
                         ),
                         _buildStatItem(
                           icon: Icons.assignment,
@@ -447,7 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: Colors.white.withAlpha(229),
             fontSize: 12,
           ),
           textAlign: TextAlign.center,
@@ -468,7 +461,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Logout'),
-        content: const Text('Apakah Anda yakin ingin keluar?'),
+        content: const Text('Apakah Kamu yakin ingin keluar?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -477,7 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             onPressed: () async {
               await authService.logout();
-              if (!context.mounted) return; // pastikan context masih aktif
+              if (!context.mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -507,8 +500,8 @@ class _EditProfileDialog extends StatefulWidget {
 
 class _EditProfileDialogState extends State<_EditProfileDialog> {
   late final TextEditingController _nameController;
+  late String _selectedGender;
   final FirestoreService _firestoreService = FirestoreService();
-  File? _imageFile;
   bool _isSaving = false;
 
   @override
@@ -516,17 +509,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     super.initState();
     _nameController =
         TextEditingController(text: widget.authService.currentUser?.name);
-  }
-
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-
-    if (pickedFile != null) {
-      setState(() {
-        _imageFile = File(pickedFile.path);
-      });
-    }
+    _selectedGender = widget.authService.currentUser?.gender ?? 'male';
   }
 
   Future<void> _saveProfile() async {
@@ -534,23 +517,12 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
 
     setState(() => _isSaving = true);
 
-    String? photoUrl;
-    // 1. Unggah foto jika ada yang baru
-    if (_imageFile != null) {
-      photoUrl = await _firestoreService.uploadProfilePhoto(
-        _imageFile!,
-        widget.authService.currentUser!.id,
-      );
-    }
-
-    // 2. Update data di Firestore
     await _firestoreService.updateUserProfile(
       widget.authService.currentUser!.id,
       name: _nameController.text,
-      photoUrl: photoUrl, // akan null jika tidak ada foto baru
+      gender: _selectedGender,
     );
 
-    // 3. Refresh data user di state management
     await widget.authService.refreshCurrentUser();
 
     setState(() => _isSaving = false);
@@ -574,26 +546,23 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GestureDetector(
-              onTap: _pickImage,
-              child: CircleAvatar(
-                radius: 40,
-                backgroundImage: _imageFile != null
-                    ? FileImage(_imageFile!)
-                    : (widget.authService.currentUser?.photoUrl != null
-                        ? NetworkImage(
-                            widget.authService.currentUser!.photoUrl!)
-                        : null) as ImageProvider?,
-                child: _imageFile == null &&
-                        widget.authService.currentUser?.photoUrl == null
-                    ? const Icon(Icons.person, size: 40)
-                    : null,
+            // Avatar Preview
+            CircleAvatar(
+              radius: 40,
+              child: ClipOval(
+                child: Image.asset(
+                  _selectedGender == 'male'
+                      ? 'assets/male_avatar.png'
+                      : 'assets/female_avatar.png',
+                  height: 80,
+                  width: 80,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text('Ketuk gambar untuk mengubah',
-                style: TextStyle(fontSize: 12, color: Colors.grey)),
             const SizedBox(height: 20),
+
+            // Name
             TextField(
               controller: _nameController,
               decoration: const InputDecoration(
@@ -601,6 +570,18 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
                 border: OutlineInputBorder(),
               ),
             ),
+            const SizedBox(height: 16),
+
+            // Gender
+            custom_radio.RadioGroup<String>.builder(
+              groupValue: _selectedGender,
+              onChanged: (value) => setState(() => _selectedGender = value!),
+              items: const ['male', 'female'],
+              itemBuilder: (item) => custom_radio.RadioButtonBuilder(
+                item == 'male' ? 'Laki-laki' : 'Perempuan',
+              ),
+            ),
+
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),

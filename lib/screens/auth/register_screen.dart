@@ -16,6 +16,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   String _selectedRole = 'student';
+  String _selectedGender = 'male';
   String? _selectedClass;
   bool _isLoading = false;
 
@@ -31,6 +32,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       name: _nameController.text.trim(),
       role: _selectedRole,
       classLevel: _selectedRole == 'student' ? _selectedClass : null,
+      gender: _selectedGender,
     );
 
     if (!mounted) return;
@@ -40,17 +42,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error), backgroundColor: Colors.red),
       );
-      return;
+    } else {
+      // Kembali ke login hanya jika registrasi berhasil
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registrasi berhasil! Silakan login'),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
-
-    // Kembali ke login
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Registrasi berhasil! Silakan login'),
-        backgroundColor: Colors.green,
-      ),
-    );
   }
 
   @override
@@ -119,9 +120,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Password tidak boleh kosong';
-                    }
-                    if (value.length < 6) {
                       return 'Password minimal 6 karakter';
                     }
                     return null;
@@ -154,6 +152,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         items: const ['student', 'teacher'],
                         itemBuilder: (item) => custom_radio.RadioButtonBuilder(
                           item == 'teacher' ? 'Guru' : 'Siswa',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Gender selection
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Jenis Kelamin:',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      custom_radio.RadioGroup<String>.builder(
+                        groupValue: _selectedGender,
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedGender = value!;
+                          });
+                        },
+                        items: const ['male', 'female'],
+                        itemBuilder: (item) => custom_radio.RadioButtonBuilder(
+                          item == 'male' ? 'Laki-laki' : 'Perempuan',
                         ),
                       ),
                     ],

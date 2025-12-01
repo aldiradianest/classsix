@@ -1,7 +1,6 @@
-import 'dart:io';
+import '../models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import '../models/result_model.dart';
 import '../models/subject_model.dart';
 import '../models/quiz_model.dart';
@@ -9,12 +8,41 @@ import '../models/question_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
 
-  /// Mengambil stream hasil kuis untuk seorang user.
   // ===========================================================================
   // USER & RESULT METHODS
   // ===========================================================================
+
+  /// Mengambil stream semua pengguna dengan peran 'student'.
+  Stream<List<UserModel>> getStudents() {
+    return _firestore
+        .collection('users')
+        .where('role', isEqualTo: 'student')
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        // Asumsi UserModel.fromMap ada dan berfungsi dengan benar
+        return UserModel.fromMap(doc.data(), doc.id);
+      }).toList();
+    });
+  }
+
+  /// Mengambil stream hasil kuis untuk seorang user tertentu (untuk dilihat guru).
+  Stream<List<ResultModel>> getResultsForStudent(String studentId) {
+    return _firestore
+        .collection('users')
+        .doc(studentId)
+        .collection('results')
+        .orderBy('finishedAt', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs
+          .map((doc) => ResultModel.fromMap(doc.data(), doc.id))
+          .toList();
+    });
+  }
+
+  /// Mengambil stream hasil kuis untuk seorang user.
   Stream<List<ResultModel>> getResults(String userId) {
     return _firestore
         .collection('users')
@@ -29,34 +57,12 @@ class FirestoreService {
     });
   }
 
-  /// Mengunggah foto profil ke Firebase Storage.
-  /// Mengembalikan URL download dari foto yang diunggah.
-  Future<String?> uploadProfilePhoto(File imageFile, String userId) async {
-    try {
-      // Membuat path unik untuk file di storage
-      String filePath =
-          'profile_photos/$userId/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference ref = _storage.ref().child(filePath);
-
-      // Mengunggah file
-      UploadTask uploadTask = ref.putFile(imageFile);
-      TaskSnapshot snapshot = await uploadTask;
-
-      // Mendapatkan URL download
-      String downloadUrl = await snapshot.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      debugPrint('Error uploading profile photo: $e');
-      return null;
-    }
-  }
-
   /// Memperbarui data profil user di Firestore.
   Future<void> updateUserProfile(String userId,
-      {String? name, String? photoUrl}) async {
+      {String? name, String? gender}) async {
     Map<String, dynamic> dataToUpdate = {};
     if (name != null) dataToUpdate['name'] = name;
-    if (photoUrl != null) dataToUpdate['photoUrl'] = photoUrl;
+    if (gender != null) dataToUpdate['gender'] = gender;
     if (dataToUpdate.isNotEmpty) {
       await _firestore.collection('users').doc(userId).update(dataToUpdate);
     }

@@ -8,7 +8,7 @@ class UserModel {
   final String email;
   final String role;
   final String? classLevel;
-  final String? photoUrl;
+  final String? gender;
 
   UserModel({
     required this.id,
@@ -16,7 +16,7 @@ class UserModel {
     required this.email,
     required this.role,
     this.classLevel,
-    this.photoUrl,
+    this.gender,
   });
 
   factory UserModel.fromMap(Map<String, dynamic> map, String id) {
@@ -26,7 +26,7 @@ class UserModel {
       email: map['email'] ?? '',
       role: map['role'] ?? 'student',
       classLevel: map['classLevel'],
-      photoUrl: map['photoUrl'],
+      gender: map['gender'],
     );
   }
 
@@ -36,7 +36,7 @@ class UserModel {
       'email': email,
       'role': role,
       'classLevel': classLevel,
-      'photoUrl': photoUrl,
+      'gender': gender,
       'createdAt': DateTime.now(),
     };
   }
@@ -45,7 +45,7 @@ class UserModel {
   UserModel copyWith({
     String? name,
     String? classLevel,
-    String? photoUrl,
+    String? gender,
   }) {
     return UserModel(
       id: id,
@@ -53,7 +53,7 @@ class UserModel {
       email: email,
       role: role,
       classLevel: classLevel ?? this.classLevel,
-      photoUrl: photoUrl ?? this.photoUrl,
+      gender: gender ?? this.gender,
     );
   }
 }

@@ -17,6 +17,7 @@ class AuthService extends ChangeNotifier {
     required String name,
     required String role,
     String? classLevel,
+    String? gender,
   }) async {
     try {
       // Buat akun baru di Firebase Auth
@@ -30,6 +31,7 @@ class AuthService extends ChangeNotifier {
         'name': name,
         'email': email,
         'role': role,
+        'gender': gender,
         'createdAt': FieldValue.serverTimestamp(),
       });
 
