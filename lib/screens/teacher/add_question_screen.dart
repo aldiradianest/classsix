@@ -23,7 +23,8 @@ class AddQuestionScreen extends StatefulWidget {
   State<AddQuestionScreen> createState() => _AddQuestionScreenState();
 }
 
-class _AddQuestionScreenState extends State<AddQuestionScreen> {
+class _AddQuestionScreenState extends State<AddQuestionScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _questionController;
   late TextEditingController _optionAController;
@@ -32,6 +33,10 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
   late TextEditingController _optionDController;
   String _correctAnswer = 'A';
   bool _isLoading = false;
+
+  // Untuk animasi
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
@@ -67,6 +72,15 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
         _correctAnswer = ['A', 'B', 'C', 'D'][idx];
       }
     }
+
+    // Inisialisasi animasi
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
   }
 
   Future<void> _addQuestion() async {
@@ -238,19 +252,27 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
                     Wrap(
                       spacing: 8,
                       children: ['A', 'B', 'C', 'D'].map((option) {
-                        return ChoiceChip(
-                          label: Text(option),
-                          selected: _correctAnswer == option,
-                          onSelected: (selected) {
-                            setState(() {
-                              _correctAnswer = option;
-                            });
-                          },
-                          selectedColor: Colors.green,
-                          labelStyle: TextStyle(
-                            color: _correctAnswer == option
-                                ? Colors.white
-                                : Colors.black,
+                        final isCurrentlySelected = _correctAnswer == option;
+                        return ScaleTransition(
+                          scale: isCurrentlySelected
+                              ? _scaleAnimation
+                              : const AlwaysStoppedAnimation(1.0),
+                          child: ChoiceChip(
+                            label: Text(option),
+                            selected: isCurrentlySelected,
+                            onSelected: (isSelected) {
+                              if (isSelected) {
+                                setState(() => _correctAnswer = option);
+                                // Jalankan animasi saat chip dipilih
+                                _animationController.forward(from: 0.0);
+                              }
+                            },
+                            selectedColor: Colors.green,
+                            labelStyle: TextStyle(
+                              color: isCurrentlySelected
+                                  ? Colors.white
+                                  : Colors.black,
+                            ),
                           ),
                         );
                       }).toList(),
@@ -295,6 +317,7 @@ class _AddQuestionScreenState extends State<AddQuestionScreen> {
     _optionBController.dispose();
     _optionCController.dispose();
     _optionDController.dispose();
+    _animationController.dispose(); // Jangan lupa dispose controller
     super.dispose();
   }
 }

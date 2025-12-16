@@ -128,7 +128,7 @@ class FirestoreService {
     });
   }
 
-  /// 🔵 EDIT SUBJECT
+  /// EDIT SUBJECT
   Future<void> updateSubject(String subjectId, String newName) async {
     await FirebaseFirestore.instance
         .collection('subjects')
