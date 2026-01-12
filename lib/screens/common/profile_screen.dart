@@ -63,10 +63,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 20),
                     // Avatar
                     CircleAvatar(
-                      radius: 60,
-                      backgroundColor: Colors.white,
+                      radius: 58,
+                      backgroundColor: Colors.white.withAlpha(200),
                       child: CircleAvatar(
                         radius: 55,
+                        // Hanya menggunakan avatar dari asset
                         child: ClipOval(
                           child: Image.asset(
                             user?.gender == 'male'
@@ -130,6 +131,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 16),
 
+                    // ID Pengguna
+                    _buildInfoCard(
+                      icon: Icons.vpn_key_outlined,
+                      title: 'ID Pengguna',
+                      value: user?.id ?? '-',
+                      color: Colors.orange,
+                    ),
+                    const SizedBox(height: 12),
+
                     // Email
                     _buildInfoCard(
                       icon: Icons.email,
@@ -139,7 +149,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    // Role
                     _buildInfoCard(
                       icon: Icons.badge,
                       title: 'Role',
@@ -548,20 +557,16 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
           children: [
             // Avatar Preview
             CircleAvatar(
-              radius: 40,
-              child: ClipOval(
-                child: Image.asset(
-                  _selectedGender == 'male'
-                      ? 'assets/male_avatar.png'
-                      : 'assets/female_avatar.png',
-                  height: 80,
-                  width: 80,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
+                radius: 40,
+                child: ClipOval(
+                  child: Image.asset(
+                    _selectedGender == 'male'
+                        ? 'assets/male_avatar.png'
+                        : 'assets/female_avatar.png',
+                    fit: BoxFit.cover,
+                  ),
+                )),
             const SizedBox(height: 20),
-
             // Name
             TextField(
               controller: _nameController,

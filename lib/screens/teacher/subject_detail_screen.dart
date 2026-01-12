@@ -3,6 +3,7 @@
 // ============================================
 import 'package:classsix/screens/teacher/add_quiz_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../models/question_model.dart';
 import '../../services/firestore_service.dart';
 import 'package:classsix/models/subject_model.dart';
@@ -20,8 +21,7 @@ class SubjectDetailScreen extends StatefulWidget {
 
 class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
   late String subjectName;
-  final FirestoreService _firestoreService =
-      FirestoreService(); // Service instance
+  final FirestoreService _firestoreService = FirestoreService();
 
   @override
   void initState() {
@@ -29,7 +29,6 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
     subjectName = widget.subject.name;
   }
 
-  // Method to handle subject deletion
   Future<void> _deleteSubject() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -74,7 +73,6 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
     }
   }
 
-  // Method to handle subject editing
   Future<void> _editSubject() async {
     final newName = await Navigator.push<String>(
       context,
@@ -97,6 +95,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
         backgroundColor: const Color(0xFF2196F3),
         elevation: 0,
         title: Text(
+          // Menggunakan variabel state untuk judul
           subjectName, // Use state variable here
           style: const TextStyle(
             fontWeight: FontWeight.bold,
@@ -155,213 +154,10 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
             itemCount: quizzes.length,
             itemBuilder: (context, index) {
               final quiz = quizzes[index];
-              return Card(
-                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                child: Theme(
-                  data: Theme.of(context)
-                      .copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    title: Text(quiz.title,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text(
-                        '${quiz.totalQuestions} Soal • Dibuat: ${quiz.createdAt.day}/${quiz.createdAt.month}/${quiz.createdAt.year}'),
-                    children: [
-                      StreamBuilder<List<QuestionModel>>(
-                        stream: _firestoreService.getQuestions(
-                            widget.subject.id, quiz.id),
-                        builder: (context, questionSnapshot) {
-                          if (questionSnapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                                child: Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: CircularProgressIndicator(),
-                            ));
-                          }
-                          if (!questionSnapshot.hasData ||
-                              questionSnapshot.data!.isEmpty) {
-                            return ListTile(
-                              title: const Text('Belum ada soal.'),
-                              trailing: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AddQuestionScreen(
-                                        subjectId: widget.subject.id,
-                                        quizId: quiz.id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: const Text('Tambah Soal'),
-                              ),
-                            );
-                          }
-
-                          final questions = questionSnapshot.data!;
-                          return Column(
-                            children: [
-                              ...questions.asMap().entries.map((entry) {
-                                int qIndex = entry.key;
-                                QuestionModel question = entry.value;
-                                // Find the index of the first occurrence of the correct answer.
-                                final correctIndex = question.options
-                                    .indexOf(question.correctAnswer);
-                                final correctLetter = correctIndex != -1
-                                    ? String.fromCharCode(65 + correctIndex)
-                                    : '?';
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                      left: 12, right: 12, bottom: 16),
-                                  child: Card(
-                                    elevation: 1,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      side:
-                                          BorderSide(color: Colors.grey[200]!),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              CircleAvatar(
-                                                child: Text('${qIndex + 1}'),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Text(
-                                                  question.question,
-                                                  style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                ),
-                                              ),
-                                              IconButton(
-                                                icon: const Icon(Icons.edit,
-                                                    color: Colors.blue),
-                                                onPressed: () {
-                                                  Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          AddQuestionScreen(
-                                                        subjectId:
-                                                            widget.subject.id,
-                                                        quizId: quiz.id,
-                                                        question: question,
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 12),
-                                          // Display options
-                                          ...List.generate(
-                                              question.options.length,
-                                              (optIndex) {
-                                            final option =
-                                                question.options[optIndex];
-                                            // Only highlight if the index matches the first found correct answer.
-                                            final isCorrect =
-                                                optIndex == correctIndex;
-                                            return Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 2.0),
-                                              child: Row(
-                                                children: [
-                                                  CircleAvatar(
-                                                    radius: 14,
-                                                    backgroundColor: isCorrect
-                                                        ? Colors.green
-                                                        : Colors.grey[200],
-                                                    child: Text(
-                                                      String.fromCharCode(65 +
-                                                          optIndex), // A, B, C, D
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: isCorrect
-                                                            ? Colors.white
-                                                            : Colors.black,
-                                                        fontWeight: isCorrect
-                                                            ? FontWeight.bold
-                                                            : FontWeight.normal,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                  Expanded(child: Text(option)),
-                                                ],
-                                              ),
-                                            );
-                                          }),
-                                          const SizedBox(height: 8),
-                                          const Divider(),
-                                          const SizedBox(height: 4),
-                                          Text.rich(
-                                            TextSpan(
-                                              text: 'Jawaban Benar: ',
-                                              style: TextStyle(
-                                                  color: Colors.grey[600]),
-                                              children: [
-                                                TextSpan(
-                                                  text:
-                                                      '$correctLetter. ${question.correctAnswer}',
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.green,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                              // Button to add a new question to this quiz
-                              Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize:
-                                        const Size(double.infinity, 40),
-                                  ),
-                                  icon: const Icon(Icons.add),
-                                  label: const Text('Tambah Soal ke Kuis Ini'),
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => AddQuestionScreen(
-                                          subjectId: widget.subject.id,
-                                          quizId: quiz.id,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              )
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+              return _QuizExpansionTile(
+                quiz: quiz,
+                subjectId: widget.subject.id,
+                firestoreService: _firestoreService,
               );
             },
           );
@@ -381,6 +177,212 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
         tooltip: 'Tambah Kuis Baru',
         icon: const Icon(Icons.add),
         label: const Text("Kuis Baru"),
+      ),
+    );
+  }
+}
+
+class _QuizExpansionTile extends StatelessWidget {
+  final QuizModel quiz;
+  final String subjectId;
+  final FirestoreService firestoreService;
+
+  const _QuizExpansionTile({
+    required this.quiz,
+    required this.subjectId,
+    required this.firestoreService,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: Text(quiz.title,
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text(
+              '${quiz.totalQuestions} Soal • Dibuat: ${DateFormat('d/M/y').format(quiz.createdAt)}'),
+          children: [
+            StreamBuilder<List<QuestionModel>>(
+              stream: firestoreService.getQuestions(subjectId, quiz.id),
+              builder: (context, questionSnapshot) {
+                if (questionSnapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                if (!questionSnapshot.hasData ||
+                    questionSnapshot.data!.isEmpty) {
+                  return ListTile(
+                    title: const Text('Belum ada soal.'),
+                    trailing: ElevatedButton(
+                      onPressed: () => _navigateToAddQuestion(context),
+                      child: const Text('Tambah Soal'),
+                    ),
+                  );
+                }
+
+                final questions = questionSnapshot.data!;
+                return Column(
+                  children: [
+                    ...questions.asMap().entries.map((entry) {
+                      return _QuestionCard(
+                        question: entry.value,
+                        index: entry.key,
+                        subjectId: subjectId,
+                        quizId: quiz.id,
+                      );
+                    }),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 40),
+                        ),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Tambah Soal ke Kuis Ini'),
+                        onPressed: () => _navigateToAddQuestion(context),
+                      ),
+                    )
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _navigateToAddQuestion(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddQuestionScreen(
+          subjectId: subjectId,
+          quizId: quiz.id,
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionCard extends StatelessWidget {
+  final QuestionModel question;
+  final int index;
+  final String subjectId;
+  final String quizId;
+
+  const _QuestionCard({
+    required this.question,
+    required this.index,
+    required this.subjectId,
+    required this.quizId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final correctIndex = question.options.indexOf(question.correctAnswer);
+    final correctLetter =
+        correctIndex != -1 ? String.fromCharCode(65 + correctIndex) : '?';
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, right: 12, bottom: 16),
+      child: Card(
+        elevation: 1,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: Colors.grey[200]!),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(child: Text('${index + 1}')),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      question.question,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Colors.blue),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddQuestionScreen(
+                            subjectId: subjectId,
+                            quizId: quizId,
+                            question: question,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Display options
+              ...List.generate(question.options.length, (optIndex) {
+                final option = question.options[optIndex];
+                final isCorrect = optIndex == correctIndex;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2.0),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor:
+                            isCorrect ? Colors.green : Colors.grey[200],
+                        child: Text(
+                          String.fromCharCode(65 + optIndex), // A, B, C, D
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isCorrect ? Colors.white : Colors.black,
+                            fontWeight:
+                                isCorrect ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(option)),
+                    ],
+                  ),
+                );
+              }),
+              const SizedBox(height: 8),
+              const Divider(),
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(
+                  text: 'Jawaban Benar: ',
+                  style: TextStyle(color: Colors.grey[600]),
+                  children: [
+                    TextSpan(
+                      text: '$correctLetter. ${question.correctAnswer}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
